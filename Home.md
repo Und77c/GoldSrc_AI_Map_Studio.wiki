@@ -1,3 +1,55 @@
-## GoldSrc AI Map Studio 使用手册
+**简体中文** · [English](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/User-guide) · [Русский](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%D0%A0%D1%83%D0%BA%D0%BE%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE) · [项目介绍](https://github.com/Und77c/GoldSrc_AI_Map_Studio)
 
-从[入门指南](https://github.com/Und77c/GoldSrc_AI_Map_Studio/blob/main/docs/manual/getting-started.md)开始，了解如何打开地图、编辑关卡和运行第一次编译。
+# GAMS 使用入门
+
+GoldSrc AI Map Studio（GAMS）把地图源文件、纹理和编译工具放在同一个工作流程里。一张地图通常从 `MAP` 开始。编译器读取它，生成游戏使用的 `BSP`。如果别人给你的是编译好的 BSP，可以直接到「工具 → 编译与检查 → BSP 检查器」查看。
+
+**便携版入门**　将发布包完整解压，打开 `gams.exe`，按 Ctrl+O 选择自己的地图。按 F1 可随时查看内置手册。下方的示例房间和合成编译器随源码和测试构建提供。
+
+## 手册目录
+
+- [工程、设置与工具页面](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7)
+- [对象编辑与地图检查](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%AF%B9%E8%B1%A1%E7%BC%96%E8%BE%91)
+- [看图、行走与窗口布局](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E8%A7%86%E5%9B%BE%E4%B8%8E%E7%AA%97%E5%8F%A3)
+- [纹理与资源](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E7%BA%B9%E7%90%86%E4%B8%8E%E8%B5%84%E6%BA%90)
+- [工具栏：认图标，找操作](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%B7%A5%E5%85%B7%E6%A0%8F)
+- [GAMS 编译器手册](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E7%BC%96%E8%AF%91%E5%99%A8%E6%89%8B%E5%86%8C)
+- [常用快捷键速查](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%BF%AB%E6%8D%B7%E9%94%AE)
+
+## 按菜单找章节
+
+在地图页按 **F2 → 常规 → 外观 → 语言 / Language**，可选择简体中文、英语、俄语、日语或韩语。选择后界面和手册会立即切换，当前章节保留，文字会按窗口宽度换行。「应用」或「确定」会保存选择，「取消」会恢复最近保存的语言。
+
+想查一个具体操作，可在手册顶部输入菜单名、工具名或快捷键。结果会列出所在章节和正文片段。单击一条结果，手册会翻到对应段落或表格行，并选中匹配文字。按 Ctrl+F 可回到搜索框换词，按 Enter 打开当前结果，点搜索框右侧的清除按钮可收起结果。
+
+点表里的章节名或顶部页签可直接跳转。想知道某个图标的作用，打开[工具栏](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%B7%A5%E5%85%B7%E6%A0%8F)；想按键盘操作，打开[快捷键速查](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%BF%AB%E6%8D%B7%E9%94%AE)。
+
+| 主窗口菜单 | 去哪个页签 | 在那里可以查什么 |
+| --- | --- | --- |
+| 文件 | [工程与工具](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7) | 打开地图或工程、另存副本、再次导出 |
+| 编辑 | [对象编辑](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%AF%B9%E8%B1%A1%E7%BC%96%E8%BE%91) | 选择、复制、变换、分组、撤销 |
+| 地图 | [对象编辑](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%AF%B9%E8%B1%A1%E7%BC%96%E8%BE%91) | 查找实体、查看模型负载、打开整张地图的属性 |
+| 视图 | [视图与窗口](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E8%A7%86%E5%9B%BE%E4%B8%8E%E7%AA%97%E5%8F%A3)／[纹理与资源](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E7%BA%B9%E7%90%86%E4%B8%8E%E8%B5%84%E6%BA%90) | 居中选区、行走预览、载入纹理和导入图片 |
+| 编译 | [编译器手册](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E7%BC%96%E8%AF%91%E5%99%A8%E6%89%8B%E5%86%8C) | 运行地图、保存编译选项、取消和导出消息 |
+| 工具 | [工程与工具](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7)／[纹理与资源](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E7%BA%B9%E7%90%86%E4%B8%8E%E8%B5%84%E6%BA%90) | 配置 GAMS、编译与检查、各类资源浏览器 |
+| 扩展 | [工程与工具](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7) | 连接 MCP 服务 |
+| 窗口 | [视图与窗口](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E8%A7%86%E5%9B%BE%E4%B8%8E%E7%AA%97%E5%8F%A3) | 切换视图、找回面板、保存布局 |
+| 帮助 | [工程与工具](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/%E5%B7%A5%E7%A8%8B%E4%B8%8E%E5%B7%A5%E5%85%B7) | 打开手册、查看操作统计 |
+
+## 用示例房间走一遍
+
+1. 双击 `Start-GAMS.cmd`，选「文件 → 打开工程…」，打开项目附带的 `tests/fixtures/room/project.gams`。其中的 MAP 是房间的形状和实体，WAD 是配套的纹理包。
+2. 在地图页按 **F2**，进入「游戏配置 → 编译器 → 高级工具组设置…」。练习时，主工具组选「合成测试编译器」，可执行文件目录选含有 `gams_mock_csg.exe` 等四个模拟程序的文件夹，例如 `build_release/Release`。点「确定」保存并返回地图。
+3. 回到地图页按 **F9**，在普通模式将 CSG、BSP、VIS、LIGHT 都选为「正常」，清除「仅编译可见对象」，点「开始编译」。下方的编译消息会显示当前步骤。
+4. 打开「工具 → 编译与检查 → 编译历史」，选中刚才的记录。成功时可在这次构建目录找到 `level.bsp`；失败时点「查看阶段日志…」，从第一个报错的阶段查起。
+
+## 我该打开哪个页面？
+
+| 想做的事 | 入口 |
+| --- | --- |
+| 确认工程使用的 MAP 和资源 | 工具 → 工程浏览器 |
+| 核对本机编译工具 | 工具 → 编译工具检测 |
+| 选择磁盘文件、当前草稿或历史快照作为输入 | 工具 → 编译与检查 → 编译工作台 |
+| 比较两次编译、查看日志或检查结果 | 工具 → 编译与检查 → 编译历史。按住 Ctrl 选两条可比较，双击一条可打开检查报告 |
+
+在工具页面点「返回地图」或按 **F2**。按 **F1** 可再次打开本手册。切到「编译器手册」可查看每一阶段的作用、怎样只重算一部分，以及如何找到要分发的纹理。
