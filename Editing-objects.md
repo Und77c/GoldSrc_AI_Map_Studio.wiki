@@ -2,6 +2,28 @@
 
 # Editing objects and inspecting a map
 
+## Check spawns and teleport destinations
+
+Open **Map → Spawn and teleport checks** to inspect the current draft. Select **Issues only** and double-click a row to locate the entity, or choose **Go to blocking brush**. Check the trigger’s `target` against the destination’s `targetname` if the link is missing or ambiguous. F9 also warns about overlaps. The check uses a standing 32 × 32 × 72 player against static geometry. Relative teleports, moving doors, other players and plugins need in-game verification.
+
+## Measure distance
+
+Choose Map → Measure distance (Ctrl+Shift+D). Click corners or edges to pin both ends of the cyan line, even on one brush. Click inside two objects or Ctrl-select both before measuring to find the shortest gap. Touching or overlapping objects give 0. Click a corner and then inside another object for the shortest distance from that corner. The axis offsets use the same endpoints. Dashed boxes in 2D show point entity bounds based on FGD size, model bounds or the 10-unit marker. Click empty space to clear. Esc exits.
+
+## Choose a skybox
+
+The middle row runs L, B, R, F with U above R and D below it. Hover over a face to see its filename. Reset clears the filter and restores the selection you saw when you opened the browser.
+
+In Map Properties, click **Browse skyboxes…** beside `skyname`. Search by name and check the six previews. Fix missing or unreadable files in one `gfx/env` directory and refresh the list. When all six faces are usable, click **Use skybox** and confirm Map Properties. Only the base name is stored.
+
+## Choose a sound in Object Properties
+
+Open the properties of `ambient_generic`. Under **Class info**, choose **Sound Browser**. For other entities, select a field of type `sound` first. Click a WAV and press **Play**. For a loop, choose **Loop from start** and **Save looped copy…**. The new copy becomes the selection.
+
+Click **Use this sound**. For `sound/ambience/wind.wav`, the field receives `ambience/wind.wav`. **OK** applies the change. Canceling leaves any saved copy on disk. Selecting a file leaves the flags unchanged. For loops, check flag 32 in [Textures and assets](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Textures-and-assets).
+
+## Select, move and copy
+
 Click a map view and press Shift+S for the selection tool. Click an object to select it. Ctrl-click to select several solids. Drag inside the selection to move it. In a 2D view, drag a white edge handle to resize along one axis or a corner handle to resize along two. Alt+Enter opens Object Properties. Ctrl+Q clears the selection.
 
 | Task | How |
@@ -15,7 +37,7 @@ Click a map view and press Shift+S for the selection tool. Click an object to se
 
 ## Draw a freehand brush
 
-Choose the block tool, then **Basic geometry → Freehand**. Hold the left mouse button and draw in a 2D view. The blue stroke traces the path and a yellow outline shows its width and thickness. An open stroke makes a wall. Bring the pointer within 10 screen pixels of the start to close the outline. Choose the fill mode for a solid footprint or the wall mode for an open center. Adjust thickness and line width before pressing Enter. Esc discards the preview and Ctrl+Z undoes the whole stroke.
+Choose the block tool, then **Primitives → Object → Freehand**. Hold the left mouse button and draw in a 2D view. The cyan stroke traces the path and a yellow outline shows its width and thickness. An open stroke makes a wall. Bring the pointer within 10 screen pixels of the start to close the outline. Choose the fill mode for a solid footprint or the wall mode for an open center. Adjust thickness and line width before pressing Enter. Esc discards the preview and Ctrl+Z undoes the whole stroke.
 
 ## Edit entity properties
 
@@ -36,3 +58,20 @@ Map → Entity Report filters by property and value. Select a result and use Go 
 Double-click a build error in Messages, or paste a log line or XYZ coordinates into a map view with Ctrl+V. Ctrl+Shift+G also accepts entity and solid numbers, both starting at zero. For coordinates alone, use the red cross in the four views and choose a candidate solid. If an older log refers to different geometry, open that build’s MAP snapshot.
 
 After isolating a solid, edit it with the selection tool or press Delete. Ctrl+Z undoes the change. Restore the previous view to leave isolation. For invalid geometry that cannot be drawn, list the undrawable solids to see their MAP line numbers and source text.
+
+## Save and reuse shapes
+
+Select brushes and open **Object library → Save current selection…**. Give the shape a name and category. To reuse it, select it in the library, choose **Place shape** and click a 2D grid. Esc cancels placement and Ctrl+Z undoes the whole shape. **New variation** changes the top heights of supported terrain while preserving its footprint. Personal shapes are stored locally in `shape-library`. The destination map needs the WADs for their textures.
+
+## Visibility groups, paths and reference images
+
+- Drag a box in a 2D view and press **Ctrl+Shift+1** to add brushes and point entities to Group 1. Press **Ctrl+1** to select and show only that group, then **Ctrl+0** to restore the previous view. Slots 2–4 work the same way.
+- Under **Edit → Custom visibility groups**, open **Manage groups and selection…** to assign one object to several groups. Hiding any one of them hides the object, including for builds limited to visible objects.
+- Select a `path_corner` and choose **Edit → Whole path** to duplicate, reverse, split or join paths. Split breaks the link after the selected node. Join connects the end to the start of another open path.
+- In **Edit → 2D reference images**, load a PNG or BMP, place its upper left corner and set the map units per pixel. At 2 units per pixel, a 500-pixel image spans 1000 units. Saving a MAP copy preserves the image and group memberships.
+
+Choose Top (XY), Side (XZ) or Front (YZ) for each image. The saved copy includes the image, so you can reopen the map without the original PNG or BMP. Ctrl+Z undoes the change.
+
+## Join two groups of brushes
+
+Select the group to reshape, then Ctrl-click the group that should stay fixed. Choose **Current selection → Vertex snap**. If several edges are available, select one to preview the dashed yellow edge moving to the solid cyan edge. Click **Apply Docking**. Ctrl+Z undoes the operation. **Flip Objects** mirrors the selection along an axis. For rotation use Ctrl+R (counterclockwise) or Ctrl+Shift+R (clockwise).
