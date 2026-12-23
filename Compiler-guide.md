@@ -2,11 +2,54 @@
 
 # Compiler guide
 
+<details>
+<summary>Jump to a section</summary>
+
+- [Quick reference](#quick-reference)
+- [Build models and terrain](#build-models-and-terrain)
+- [The four stages](#the-four-stages)
+- [Select tools and inputs](#select-tools-and-inputs)
+- [Normal mode and partial builds](#normal-mode-and-partial-builds)
+- [Choose F9 options](#choose-f9-options)
+- [SDHLT and HLTools parameters](#sdhlt-and-hltools-parameters)
+- [Expert mode and profiles](#expert-mode-and-profiles)
+- [Results and troubleshooting](#results-and-troubleshooting)
+- [Use bundled tools](#use-bundled-tools)
+- [Compile generated terrain in layers](#compile-generated-terrain-in-layers)
+- [Test a build in the game](#test-a-build-in-the-game)
+- [Check errors before compiling](#check-errors-before-compiling)
+- [ORIGIN brushes and small brushes](#origin-brushes-and-small-brushes)
+- [Compare BSPs at one viewpoint](#compare-bsps-at-one-viewpoint)
+- [Leaves with the most candidate world faces](#leaves-with-the-most-candidate-world-faces)
+- [Spawn points and face geometry](#spawn-points-and-face-geometry)
+- [Light samples and style slots](#light-samples-and-style-slots)
+- [Compare world faces by texture](#compare-world-faces-by-texture)
+- [Compiler option lookup](#compiler-option-lookup)
+
+</details>
+
 Build → Run Map (F9) opens the build dialog for the current draft. Click **Start Build** to begin. Shift+F9 saves its options. Compiler Settings selects the stage programs. During a build, Cancel Build interrupts the job. Export Compiler Messages saves the output as a log or text file.
+
+## Quick reference
+
+| Task | Action |
+| --- | --- |
+| Build the current draft | Press F9, open Expert mode, select Standard Build, clear the visible-only and game test options, then click Start Build. Check Alt+F3 for progress and the build directory for `level.bsp`. |
+| Resume with BSP or VIS | Select a successful build folder containing `manifest.json` in the same project. BSP needs the CSG intermediates including `level.p0`. VIS needs `level.bsp` and `level.prt`. |
+| Reuse quality settings | In Build History, select one entry and choose **Reuse F9 Settings…**. Review VIS and LIGHT before saving. |
+| Use previous commands | **Restore Complete Build Settings** restores the plan and tools. Press F9 to build today's draft. **Rerun as Recorded** starts immediately with archived inputs. |
+| Find a switch | Press Ctrl+F in this guide. The tables at the end list the stages for SDHLT and HLTools. |
 
 ## Build models and terrain
 
-Open **Tools → Map2Prop**. Select your local `map2prop.exe` and the Sven Co-op SDK’s `studiomdl.exe`, enable Map2Prop and apply. GAMS loads `map2prop.fgd` from the tool directory, or you can select it yourself. Assign the brushes to `func_map2prop` and set `outname` to a name such as `fan`. Run CSG and BSP with F9. The resulting `package.zip` contains `models/map2prop/fan.mdl`. The converted copy is in `map2prop/level.map` in the build directory. The original brushes remain editable. After a CSG-only run, select its build directory to resume with BSP.
+Select solids, right-click and choose **Convert to MDL…**. Enter a name. You can combine solids or generate one model per solid.
+
+- **Convert now** (default) replaces the selected solids in the draft and saves files under `models/gams/` in the project.
+- **Convert when compiling the map** keeps the solids editable. Save the MAP to keep the selection marked. Use F9 in GAMS to generate models from the latest geometry and textures. Only the build copy gets model entities. Files are kept under `models/gams/` in that build.
+
+Both modes skip NULL and NODRAW by default. The dialog compares triangle counts after skipping tool faces. Within one MDL, opaque axis-aligned boxes can lose hidden faces or keep a single exposed rectangle when UVs remain exact. New conversions also split partly hidden slopes and irregular faces on closed opaque convex solids. Only the exposed pieces are exported when the cuts and texture coordinates are exact. Uncertain areas stay intact. A hole in the middle can increase the triangle count. Compare the preview with splitting on and off. Previously marked groups retain their saved behavior. Separate models cannot hide each other’s faces. Wall and floor trimming is off by default. Enable it only for fixed decorations. Moving a model away from the wall can expose holes. Deferred conversion checks the geometry again at build time.
+
+Ctrl+Z undoes the change to the draft. Existing files are kept. Static models cannot seal rooms or preserve collision or entity behavior. A successful BSP build copies the models into `package/models/gams/`.
 
 For a ring, select one solid and choose the 360° ring command. Ctrl-select a second solid to connect their end faces with a bend. Adjust the direction and segment count, or the inner radius for a ring. The dashed cyan lines show the pending geometry. Press Enter in a viewport or choose Create all previews to add the solids to the draft. Ctrl+Z undoes the operation.
 
@@ -23,7 +66,9 @@ For mountains, cliffs or rocks, choose a shape in the block tool and drag its bo
 
 ## Select tools and inputs
 
-To install SDHLT or HLTools, open **Help → Check for Updates** and choose **Install and use**. GAMS verifies the official Windows ZIP and tests all four stages before switching the current profile. Later versions of this managed toolset install automatically while automatic compiler updates are enabled in the update window. You can still select your own local tools below.
+Open **Compiler Settings → Update bundled compilers…** or **Help → Check for Updates**. Choose SDHLT or HLTools (x64 only). If the download stalls, choose **Download manually on GitHub**. Keep the window open and save the indicated ZIP to Downloads, or choose **Select downloaded ZIP…** for another location. GAMS checks the size, SHA-256, version and all four stages before switching the bundled default. A fallback version is labelled when GitHub cannot confirm the latest release.
+
+Custom paths stay in place. Choose **Install and use** in the Help update window to switch the current profile. Changing families resets individual stage overrides. You can turn off subsequent automatic updates in the same window.
 
 To switch to a compiler version already extracted on your computer, open **Compiler Settings → Update Compilers…**. Choose the family and the folder containing the executables, then click **Detect Compilers**. Review the version and path for each stage, click **Use this toolset**, then **Apply** or **OK** in Settings. This switches all four stages in the current game profile, including any with individually configured programs.
 
@@ -37,7 +82,7 @@ On the map page press F2 → Game Configuration → Compilers, or open Compiler 
 | One hltools program for all stages | HLTools (unified CLI) |
 | Four gams_mock programs | Synthetic test compiler |
 
-VIS and RAD can use their own families. Fill in a stage executable to override its family directory. Save, then go to Tools → Compiler Detection and run detection to check paths, versions and supported arguments.
+Each of CSG, BSP, VIS and RAD can use its own toolset. Fill in a stage executable to override its family directory. Save, then go to Tools → Compiler Detection and run detection to check paths, versions and supported arguments.
 
 F9 compiles the current draft including in-memory changes. Enable the visible-objects option for local checks and clear it for the whole map. In Tools → Build and Inspection → Build Workbench, choose a disk MAP, the current draft or the selected history snapshot. The snapshot archives the MAP, WADs and optional RAD input. Set QA or release output, thread count and timeout per stage. Zero threads uses the compiler default.
 
@@ -50,6 +95,31 @@ For a fresh build, set CSG and BSP to Normal. Structure Only skips VIS and LIGHT
 To relight a map, skip CSG, BSP and VIS in F9 and enable LIGHT, or choose standalone RAD in the workbench. Select an earlier successful build directory from the same project containing a BSP and `manifest.json`. A CSG+BSP build is sufficient. If VIS ran, existing visibility is retained. GAMS checks inputs, earlier tools, arguments and outputs, then writes the relit map in a new directory. After moving walls or changing WADs, start again with CSG and BSP.
 
 For a point-entity property change, choose Update Entities Only for CSG, skip BSP and select a previous BSP build. The tool must support `-onlyents`. World geometry, brush entities, WADs and RAD must match the previous build.
+
+## Choose F9 options
+
+| Goal | Setting and effect |
+| --- | --- |
+| Check a small area | Compile only visible objects excludes hidden, filtered and out-of-cordon objects. Hiding an exterior wall can cause a leak. Clear the option for the full build. |
+| Check a carved opening | Experimental seam repair needs BSP. It adjusts shared vertices in the build copy. Check the surface and texture alignment afterwards. |
+| Change collision hulls | For a normal SDHLT or HLTools CSG run, the compatibility option adds `-cliptype smallest` across the map. Check Expert mode for conflicting options, then recheck slopes and narrow passages. |
+| Update a point light | Use an eligible `-onlyents` build and enable LIGHT to recalculate illumination. For changes confined to texture emission in a RAD file, rerun LIGHT alone. |
+
+### Read build history
+
+Select one entry for stage timings. Reusing F9 settings restores VIS and LIGHT quality, including skipped stages. Restoring the full configuration also recovers tools, commands, thread counts and timeouts. Both let you check the settings first. **Rerun as Recorded** immediately builds the archived inputs in a new directory.
+
+For **BSP capacity**, the last stage reporting usage supplies the table. The closest limits appear first. Check `clipnodes` for collision and `lightdata` for lighting. The ≈ symbol marks values derived from rounded sizes. If the report is missing, inspect the stage log. The viewer shows the last 2 MiB of large logs. Open the build directory for the full text.
+
+### Practice reading diagnostics
+
+| Sample file | What to look for |
+| --- | --- |
+| [Empty door](https://github.com/Und77c/GoldSrc_AI_Map_Studio/blob/main/tests/fixtures/room/empty-solid-entity.map) | The `func_door` named `west_gate` has no brushes. Bind the geometry before CSG. |
+| [Entity targets](https://github.com/Und77c/GoldSrc_AI_Map_Studio/blob/main/tests/fixtures/room/entity-targets.map) | The relay targets `west_gtae`. Compare it with the two receivers named `west_gate`. |
+| [Entity fields](https://github.com/Und77c/GoldSrc_AI_Map_Studio/blob/main/tests/fixtures/room/entity-fields.map) | Compare `speeed` with the FGD field `speed`. Check mod-specific keys before changing them. |
+| [Small brushes](https://github.com/Und77c/GoldSrc_AI_Map_Studio/blob/main/tests/fixtures/room/small-brush-volumes.map) | A 2 × 2 × 2 cube meets the default threshold of 8. Half the cube has volume 4 and triggers a warning. Set 0 to disable the check. |
+| [Spawn in a wall](https://github.com/Und77c/GoldSrc_AI_Map_Studio/blob/main/tests/fixtures/room/spawn-in-solid.map) | The origin `80 0 48` lies in solid space. For full player clearance use [Spawn and teleport checks](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Editing-objects). |
 
 ## SDHLT and HLTools parameters
 
@@ -93,9 +163,9 @@ Enable automatic texture embedding and asset packaging in F9. Once the build pro
 
 ## Use bundled tools
 
-In Compiler Settings, select SDHLT or HLTools, click **Use bundled toolset** and apply the change. GAMS looks in `compiler-toolsets/sdhlt` or `compiler-toolsets/hltools` beside the application. An explicit executable path for a stage still takes priority. If CSG finds a required `sdhlt.wad` missing from the map’s WAD list, it can add the located file to the build copy without changing the source MAP.
+In Compiler Settings, select SDHLT or HLTools, click **Use bundled toolset** and apply the change. GAMS first checks the installed update, then looks in `compiler-toolsets/sdhlt` or `compiler-toolsets/hltools` beside the application. An explicit executable path for a stage still takes priority. If CSG finds a required `sdhlt.wad` missing from the map’s WAD list, it can add the located file to the build copy without changing the source MAP.
 
-For SDHLT ambient occlusion, add `-ao` before tuning the effect. Use `-aoscale` for range, `-aolevel` for sampling, `-aoopacity` for strength and `-aocolor` for the RGB tint. Use `-aostats` to log statistics. In HLTools 1.26.0, VIS recognizes `-maxdistance` but does not enforce the distance limit.
+For SDHLT ambient occlusion, add `-ao` before tuning the effect. Use `-aoscale` for range, `-aolevel` for sampling, `-aoopacity` for strength and `-aocolor` for the RGB tint. Use `-aostats` to log statistics. In HLTools 1.27.0, VIS recognizes `-maxdistance` but does not enforce the distance limit.
 
 ## Compile generated terrain in layers
 
@@ -144,3 +214,188 @@ The top 10 lit faces are ranked by RGB samples. A 4 × 2 grid with two styles co
 ## Compare world faces by texture
 
 Select two builds and choose **Compare world faces by texture…**. Changes are sorted by B − A, largest increase first, then by name for ties. Names differing only in case are combined. Faces without a texture name appear separately. Doors and other submodels are excluded. This comparison works without VIS.
+
+## Compiler option lookup
+
+Press Ctrl+F to find a switch. Each toolset column lists the stages in the F9 picker. ALL means all four stages. A dash means there is no entry here. For example, `-scale` changes geometry in CSG and brightness in RAD.
+
+Two entries are for reference only. The project supplies the RAD file for `-lights`, and HLTools 1.27.0 has no working distance limit for `-maxdistance`. Check your selected programs and build log for actual support.
+
+### General options
+
+| Option | SDHLT | HLTools | Purpose |
+| --- | --- | --- | --- |
+| `-chart` | ALL | — | Print BSP statistics. |
+| `-console` | ALL | — | Set to 0 to hide the compiler console window. |
+| `-dev` | ALL | — | Set the debug message level. |
+| `-estimate` | ALL | — | Show estimated build time in the progress output. |
+| `-high` | ALL | — | Run the compiler at high priority. |
+| `-lang` | ALL | — | Specify the compiler language file. |
+| `-lightdata` | ALL | RAD | Set the lighting data limit in KB. |
+| `-low` | ALL | — | Run the compiler at low priority. |
+| `-noestimate` | ALL | — | Hide time estimates in the progress output. |
+| `-noinfo` | ALL | — | Hide the tool settings summary. |
+| `-nolog` | ALL | — | Disable the compiler’s own log file. |
+| `-texdata` | ALL | RAD | Set the texture data limit in KB. |
+| `-threads` | ALL | ALL | Set the number of worker threads for this stage, from 1 to 256. |
+| `-verbose` | ALL | — | Show detailed compiler messages. |
+
+### CSG
+
+| Option | SDHLT | HLTools | Purpose |
+| --- | --- | --- | --- |
+| `-brushunion` | CSG | CSG | Set the overlap ratio that triggers a brush warning. |
+| `-clipeconomy` | CSG | — | Optimize clipnodes. |
+| `-cliptype` | CSG | CSG | Choose the algorithm for generating collision hulls. |
+| `-hullfile` | CSG | CSG | Use custom hull dimensions. Relative paths start in the MAP file’s directory. |
+| `-noclip` | CSG | CSG | Skip collision hull generation. |
+| `-nolightopt` | CSG | CSG | Preserve the target names of named lights. |
+| `-nonullifytrigger` | CSG | — | Keep AAATRIGGER faces on triggers. |
+| `-nonulltex` | CSG | — | Keep faces with the NULL texture. |
+| `-noresetlog` | CSG | — | Append to the existing log file. |
+| `-noskyclip` | CSG | CSG | Skip extra collision geometry for sky brushes. |
+| `-notextconvert` | CSG | — | Preserve the original text encoding of game_text. |
+| `-nowadautodetect` | CSG | CSG | Keep unused WAD entries. The effect depends on the tool and texture mode. |
+| `-nowadtextures` | CSG | — | Embed the textures used by the map in the BSP. |
+| `-nullfile` | CSG | CSG | Read the list of items to convert to NULL. |
+| `-nullifytrigger` | — | CSG | GAMS adds this flag once by default to replace AAATRIGGER faces with NULL. |
+| `-onlyents` | CSG | CSG | Set CSG to Update entities only. |
+| `-scale` | CSG | CSG | Scale the map geometry uniformly. |
+| `-skyclip` | CSG | — | Enable extra collision geometry for sky brushes. |
+| `-tiny` | CSG | — | Discard brush faces smaller than this area. |
+| `-viewsurface` | CSG | — | Write debug data for inspecting brush faces. |
+| `-wadautodetect` | CSG | — | Enable automatic WAD detection. |
+| `-wadcfgfile` | CSG | CSG | Use the specified WAD configuration file. |
+| `-wadconfig` | CSG | CSG | Select a group in the WAD configuration file. |
+| `-wadinclude` | CSG | CSG | Embed textures from WADs matching the specified name in the BSP. |
+| `-wadtextures` | — | CSG | Keep references to external WADs. |
+| `-worldextent` | — | CSG | Set the extent of world geometry. |
+| `-worldextent` | CSG | — | Set the total width of the world. The default of 65536 extends 32768 units on either side of the origin. |
+
+### BSP
+
+| Option | SDHLT | HLTools | Purpose |
+| --- | --- | --- | --- |
+| `-allleaks` | — | BSP | Report all detected leaks. |
+| `-client` | BSP RAD | — | Specify the worker client ID for builds with NetVIS support. |
+| `-leakonly` | BSP | BSP | Stop after checking for leaks. |
+| `-maxnodesize` | BSP | BSP | Set the maximum portal node size before splitting. |
+| `-nobrink` | BSP | BSP | Disable collision edge corrections. |
+| `-noclip` | BSP | BSP | Skip collision hull processing. |
+| `-noclipnodemerge` | BSP | BSP | Disable merging of duplicate clipnodes. |
+| `-nofill` | BSP | BSP | Skip filling the space outside the map. |
+| `-nohull2` | BSP | BSP | Skip hull 2, used by large monsters and other large objects. |
+| `-nohull3` | BSP | — | Skip collision hull 3. This affects crouching players and small pushable objects. |
+| `-noinsidefill` | BSP | BSP | Skip filling empty enclosed spaces. |
+| `-nonulltex` | BSP | BSP | Keep NULL faces. |
+| `-noopt` | BSP | BSP | Keep unused planes and texture mapping records in the BSP. |
+| `-notjunc` | BSP | BSP | Disable T-junction processing. |
+| `-subdivide` | BSP | BSP | Set the surface subdivision size. |
+| `-viewportal` | BSP | — | Write portal boundaries to a debug point file. |
+
+### VIS
+
+| Option | SDHLT | HLTools | Purpose |
+| --- | --- | --- | --- |
+| `-connect` | VIS | — | Connect to a NetVIS host. Requires NetVIS support. |
+| `-fast` | VIS | VIS | Set VIS to Fast. |
+| `-full` | VIS | — | Set VIS to Full. |
+| `-maxdistance` | — | VIS | HLTools 1.27.0 recognizes this switch but does not yet enforce the distance limit. |
+| `-maxdistance` | VIS | — | Limit the distance used to calculate visibility. |
+| `-nofixprt` | VIS | VIS | Skip rewriting the portal file for J.A.C.K. |
+| `-nofull` | — | VIS | Use normal visibility calculations. Also set VIS to Normal. |
+| `-port` | VIS | — | Specify the NetVIS port. |
+| `-rate` | VIS | — | Set how often NetVIS updates its status. |
+| `-server` | VIS | — | Run as a NetVIS host. Requires NetVIS support. |
+
+### RAD
+
+| Option | SDHLT | HLTools | Purpose |
+| --- | --- | --- | --- |
+| `-ambient` | RAD | RAD | Set global ambient light. Each component is typically between 0 and 1. |
+| `-ao` | RAD | RAD | Bake ambient occlusion to darken corners and recesses. |
+| `-aoambient` | — | RAD | Set how much occlusion affects ambient light. |
+| `-aobias` | — | RAD | Offset ray origins along the surface normal to reduce seam artifacts. |
+| `-aobounce` | — | RAD | Set how much occlusion affects bounced light. |
+| `-aocolor` | RAD | — | Set the occlusion tint in red, green, blue order. The default is 0 0 0. |
+| `-aodebug` | — | RAD | Write occlusion values to lightmaps for inspection. |
+| `-aodirect` | — | RAD | Set how much occlusion affects direct light. |
+| `-aodist` | — | RAD | Set the ambient occlusion range. |
+| `-aofalloff` | — | RAD | Choose how ambient occlusion fades with distance. |
+| `-aoflat` | — | RAD | Disable multiple occlusion bounces based on reflectivity. |
+| `-aogain` | RAD | — | Adjust ambient occlusion falloff. Values below 1 spread shading out. Values above 1 concentrate it in corners. |
+| `-aolevel` | RAD | — | Set the ambient occlusion sampling level. The default is 3. Higher levels take longer to compile. |
+| `-aominweight` | RAD | — | Skip occlusion rays below this weight. Use 0 to keep all rays. |
+| `-aomode` | RAD | — | Set the occlusion blend mode. 0 is normal, 1 additive. |
+| `-aoopacity` | RAD | — | Set occlusion strength. The default is 1. Set to 0 to hide the effect. |
+| `-aorays` | — | RAD | Set the number of rays per ambient occlusion sample. |
+| `-aoscale` | RAD | — | Set the ambient occlusion range. Higher values extend shadows farther. |
+| `-aostats` | RAD | — | Write ambient occlusion statistics to the build log. |
+| `-aostrength` | — | RAD | Set the overall ambient occlusion strength. |
+| `-aostudio` | RAD | — | Set model occlusion tracing. 0 uses entity settings, 1 is fast, 2 normal and 3 detailed. |
+| `-blockopaque` | RAD | RAD | Control whether opaque entities block light. 0 disables blocking, 1 enables it. |
+| `-blur` | RAD | RAD | Set the amount of lightmap blur. |
+| `-blurclamp` | RAD | — | Reduce light bleeding into shadow edges during blurring. Use 0 for the original filter. |
+| `-bounce` | RAD | RAD | Set the number of light bounces. Use 0 for direct lighting only. |
+| `-chop` | RAD | RAD | Set the patch size for regular textures. |
+| `-circus` | RAD | RAD | Mark unlit areas with debug colors. |
+| `-colourgamma` | RAD | RAD | Set gamma separately for each RGB channel. |
+| `-colourjitter` | RAD | RAD | Add independent noise to each RGB channel. |
+| `-colourscale` | RAD | RAD | Set a brightness multiplier for each RGB channel. |
+| `-compress` | RAD | RAD | Choose the compression format for single-channel light transfer data. |
+| `-coring` | RAD | RAD | Discard light below this threshold. |
+| `-customshadowwithbounce` | RAD | RAD | Include custom shadows in light bounce calculations. |
+| `-depth` | RAD | RAD | Set how far light penetrates translucent materials. |
+| `-dlight` | RAD | RAD | Set the direct light threshold. |
+| `-drawedge` | RAD | RAD | Export the positions of smoothed edges. |
+| `-drawlerp` | RAD | RAD | Show debug information for bounced light interpolation. |
+| `-drawnudge` | RAD | RAD | Mark samples moved to avoid obstacles. |
+| `-drawoverload` | RAD | RAD | Mark fully lit areas. |
+| `-drawpatch` | RAD | RAD | Export lighting patch positions. |
+| `-drawsample` | RAD | RAD | Export light samples inside the specified sphere. |
+| `-dscale` | RAD | RAD | Set the direct light multiplier. |
+| `-dump` | RAD | RAD | Export debugging data for lighting patches. |
+| `-dumpgather` | — | RAD | Export light samples for each face. |
+| `-extra` | RAD | RAD | Enable extra sampling in RAD. |
+| `-fade` | RAD | RAD | Set global light falloff. Higher values shorten the range. |
+| `-fast` | RAD | RAD | Calculate lighting in fast mode. |
+| `-gamma` | RAD | RAD | Set lightmap gamma. |
+| `-gpu` | — | RAD | Calculate part of the lighting on a Vulkan GPU. The CPU handles unsupported operations. |
+| `-incremental` | RAD | RAD | Reuse or retain the light bounce transfer cache. |
+| `-jitter` | RAD | RAD | Set the components of lighting jitter. |
+| `-lightradius` | — | RAD | Set the default radius for lights without an explicit radius. |
+| `-lights` | RAD | RAD | Use the project’s RAD lighting file. GAMS includes it in the build snapshot. |
+| `-limiter` | RAD | RAD | Set the brightness clipping threshold. |
+| `-minlight` | RAD | RAD | Set the minimum surface brightness. |
+| `-nobleedfix` | RAD | RAD | Disable the correction that reduces light leaks. |
+| `-nochart` | — | RAD | Hide BSP statistics. |
+| `-noemitterrange` | RAD | RAD | Disable range correction for emissive textures. |
+| `-nolerp` | RAD | RAD | Disable interpolation of bounced light samples. |
+| `-noopaque` | — | RAD | Disable shadows cast by opaque entities. |
+| `-nopaque` | RAD | — | Disable shadows cast by opaque entities. |
+| `-noskyfix` | RAD | RAD | Disable skylight correction. |
+| `-nospread` | RAD | RAD | Disable angular spread of sunlight. |
+| `-nostudioshadow` | RAD | RAD | Disable model shadow tracing. Some HLTools versions require this explicit switch to ignore model shadows. |
+| `-nosubdivide` | RAD | RAD | Disable lighting patch subdivision. |
+| `-notexscale` | RAD | RAD | Keep patch size independent of texture scale. |
+| `-notextures` | RAD | RAD | Ignore texture colors when calculating bounced light. |
+| `-pcf` | RAD | — | Smooth shadow edges. 1 disables extra samples. Higher values increase build time. |
+| `-pre25` | RAD | RAD | Use the light clipping threshold from before the Half-Life 25th Anniversary Update. |
+| `-rgbcompress` | RAD | RAD | Choose the compression format for RGB light transfer data. |
+| `-rgbtransfers` | RAD | RAD | Calculate light transfer per color channel. |
+| `-scale` | RAD | RAD | Set the overall light intensity multiplier. |
+| `-sky` | RAD | RAD | Set the diffuse skylight multiplier. |
+| `-smooth` | RAD | RAD | Set the lighting smoothing angle between faces. |
+| `-smooth2` | RAD | RAD | Set the lighting smoothing angle across different textures. |
+| `-softsamples` | — | RAD | Set the number of rays per soft shadow sample. |
+| `-softsky` | RAD | RAD | Soften skylight. 0 disables it, 1 enables it. |
+| `-texchop` | RAD | RAD | Set the patch size for emissive textures. |
+| `-texlightgap` | RAD | RAD | Set the distance threshold between emissive textures and lit faces. |
+| `-texreflectgamma` | RAD | RAD | Set the gamma for texture reflectivity. |
+| `-texreflectscale` | RAD | RAD | Set the reflectivity of white textures. |
+| `-vismatrix` | RAD | RAD | Choose how to store the lighting visibility matrix. |
+| `-waddir` | RAD | RAD | Add a WAD search directory. |
+
+---
+
+← [Toolbars](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Toolbars) · [Manual contents](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/User-guide) · [Keyboard shortcuts](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Keyboard-shortcuts) →

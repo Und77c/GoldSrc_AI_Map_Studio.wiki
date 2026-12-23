@@ -11,7 +11,7 @@ Click a map view before using editing shortcuts, especially after typing in a pa
 | F1 | Open the GAMS Reference Manual |
 | Ctrl+F | Focus search in the manual |
 | F2 | Configure GAMS on the map page, or return from a tool page |
-| Ctrl+N / Ctrl+O / Ctrl+S | New map / Open map / Save map as |
+| Ctrl+N / Ctrl+O / Ctrl+S / Ctrl+Shift+S | New map / Open map / Save current map / Save as. Ctrl+S backs up a changed MAP before replacing it. |
 | F4 | Repeat MAP export |
 | F9 / Shift+F9 | Open the Run Map dialog / Save build options without compiling |
 | Alt+F3 / Break / Ctrl+Shift+P | Toggle compiler messages / Cancel build / Export messages |
@@ -59,3 +59,20 @@ Click a map view before using editing shortcuts, especially after typing in a pa
 | Ctrl+Shift+D | Measure between two points or find the shortest gap between objects. Esc exits. |
 | Ctrl+Shift+G | Locate a solid by entity and solid numbers, XYZ coordinates or a build error |
 | Enter / Esc | Confirm / discard a block, path or cut |
+
+## Shortcuts that depend on the active view
+
+| Focus | Keys | Action |
+| --- | --- | --- |
+| MAP in 3D | R, then X, Y or Z | Rotate a selection. Type an angle and press Enter, or press Esc to cancel. |
+| Selected spotlight | R, then T | Click the surface to aim at. Move the target entity for a targeted light. |
+| BSP in 3D | WASD / E / Q / Shift / Esc | Fly through walls / rise / descend / accelerate / return to orbit |
+| Entity graph | Ctrl+click / Ctrl+C / Ctrl+Shift+S | Select several cards / copy the selection / save a set to the entity library |
+| MAP after copying from BSP | Ctrl+V / Ctrl+Shift+V | Paste at the original coordinates / preview an offset or rotation |
+| Stroke preview | Double-click / Delete / Ctrl+Z / Ctrl+Y | Insert a point on the dashed line / remove a point / undo / redo an adjustment |
+
+See [Editing objects](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Editing-objects) for the difference between copying the selection and copying an entire chain.
+
+---
+
+← [Compiler guide](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Compiler-guide) · [Manual contents](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/User-guide)

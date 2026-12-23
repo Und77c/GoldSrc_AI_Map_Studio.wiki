@@ -19,7 +19,7 @@ Hover over an icon to read its name. The Map toolbar runs across the top, the Vi
 | Vertex editing | Convex keeps vertices on the convex boundary. Merge Faces combines coplanar faces. Weld joins coincident vertices. |
 | Build and display | The play triangle opens F9. Display options show masked textures, entity transparency, target links, models in 2D, the sky and animated textures or transparency effects. |
 | Helper solids | ND, HI, CL and TR filter NODRAW/NULL, HINT, CLIP and TRIGGER. Check these and the cordon if an object disappears or cannot be selected. |
-| Special texture transparency | Click the overlapping glass panes next to α to see through CLIP, AAATRIGGER and other helper surfaces in the 3D editor. These surfaces remain selectable at 50% opacity. The editor remembers this setting. Click again to restore their opacity. |
+| Special texture transparency | Click the overlapping panes next to α to draw CLIP, PLAYERCLIP, MONSTERCLIP, AAATRIGGER, TRIGGER, HINT, SKIP, NULL, NODRAW at 50% opacity in the 3D editor. You can still pick these faces. Click again to restore them. GAMS remembers this setting after restart. |
 | Undo and navigation | Use the end arrows to undo or redo. The next button returns to the map. |
 
 ## Left mapping toolbar
@@ -37,3 +37,7 @@ Hover over an icon to read its name. The Map toolbar runs across the top, the Vi
 The View toolbar sets the snap step. The bracket keys change it one step at a time. Toggle grid lines, entity names and helper solids here. **Fit map** shows the entire map and F5 starts walk preview.
 
 Under Window → Toolbars and Panels, enable the Transform toolbar for numeric transforms and both 90° rotations. The Object Operations toolbar groups, ungroups, hollows, carves, binds, detaches and links objects. Tool windows can be moved alongside the map.
+
+---
+
+← [Textures and assets](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Textures-and-assets) · [Manual contents](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/User-guide) · [Compiler guide](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Compiler-guide) →

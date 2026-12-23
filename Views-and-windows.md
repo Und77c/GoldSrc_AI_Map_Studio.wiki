@@ -2,6 +2,12 @@
 
 # Views, walking and window layouts
 
+Use WASD to move in the 3D view. Point entities keep their original sprites, models or markers at their map coordinates. Enable target links to see connections in green. Select an entity to see outgoing gold arrows and incoming blue arrows. In 2D, names fade in above 10% zoom by default. Set the threshold to 0 under F2 → 2D view to keep names visible.
+
+In the MAP perspective view, enable entity names to see unobstructed `targetname` labels within 512 units. Selected entities take priority. F5 hides these labels.
+
+MAP 3D, F5 and the BSP viewer use Vulkan, even with an old renderer preference. Check Messages for the GPU in use. For shimmering distant textures, enable texture filtering under F2 → 3D View → Performance.
+
 View → Show Entire Map fits the map in view. Select an object and press Ctrl+E to center it in 2D or Ctrl+3 to center it in 3D. If group 3 or 4 exists, its shortcut takes priority over Ctrl+3 or Ctrl+4 in the viewport. Use the View or Window menu for the original command. Click the map window to continue editing while a tool is open.
 
 If entity names overlap in a 2D view, the selected entity takes priority. Other labels move to nearby free space or stay hidden until there is room. Zoom in or select the entity to see its name.
@@ -10,12 +16,14 @@ In 2D, drag with the middle mouse button or hold Space and drag with the left bu
 
 Tab cycles to the next display mode and Shift+Tab to the previous one. Each viewport remembers its mode.
 
+## Compare 3D display modes
+
 | 3D mode | What it shows |
 | --- | --- |
 | Lightmap grid | Red and green lines mark the two texture axes. The default step is 16 texels. The preview respects `zhlt_texturestep` on the world and entities. |
 | Smoothing groups (estimated) | Faces of the same entity share a color if they share a full edge and their normals differ by at most 45°. |
 | Lighting preview (legacy) | Direct light from MAP lights and direct and diffuse light from RAD textures. |
-| Lighting preview (ray traced) | Static walls cast shadows. Skylight enters through sky faces. Ray queries use Vulkan hardware where available and the CPU otherwise. |
+| Lighting preview (ray traced) | Static walls cast shadows. Skylight enters through sky faces. Requires Vulkan hardware ray queries. When unavailable, this option is greyed out and Tab skips it. Hover over the option to see why. Saved views and failed queries fall back to the traditional lighting preview. |
 
 Both previews use the saved RAD bounce count, or 1 if unset. In **Texture lighting (RAD)** set **Light bounces (preview and F9)** from 0 to 8. Check final brightness after running RAD.
 
@@ -29,10 +37,13 @@ Use **1–5** to choose a checkpoint slot. **K** overwrites that slot. **L** res
 
 Press **V** to switch between walking and free flight. In flight, WASD moves relative to the camera, Space ascends, Ctrl descends and Shift slows you down. Set the speed in the Tab panel. You can pass through walls while the simulation is paused. Move into open space before pressing V again, or press R to return to spawn. If a custom movement key overrides a shortcut, use the corresponding panel button.
 
+## Arrange windows and tabs
+
 | Task | How |
 | --- | --- |
 | Restore the map window | Click Restore at the right end of the menu bar to put all four views in one window. Drag its title bar to move it or its border to resize it. Double-click the title bar to maximize it. After minimizing the view, use Window → Maximize / Restore Map Window to show it again. |
-| Open several maps | Press Ctrl+O and select multiple files. Each map opens in its own child window inside the same application window. Use Window → Open maps to switch. F9 opens the build dialog for the draft in that window. |
+| Open several maps | Ctrl+O accepts multiple files. The Maps count includes untitled drafts. Click a tab to switch or Maps to see all paths. F9 builds the current draft. |
+| Identify a map | Tabs show folder names when filenames match. Hover for the full path. Reopening a file returns to its window. An asterisk marks unsaved changes. Click × to close that map. |
 | Enlarge one view | Click it and press Shift+Z. Press again to restore. Drag splitters to resize views. Ctrl+4 makes all four equal. |
 | Add a view | New Window uses the current projection. New Independent View lets you choose one. The windows show the same map and can be tiled, cascaded or closed individually. |
 | Switch windows | Ctrl+Tab moves forward and Ctrl+Shift+Tab moves back. Switch to Window also lists open views by name. |
@@ -41,3 +52,13 @@ Press **V** to switch between walking and free flight. In flight, WASD moves rel
 | Save a layout | Save as Default Layout stores the arrangement. Load it on demand or enable loading when a map opens. Restore Initial Four-View Layout resets the arrangement. |
 
 To inspect a wall up close, select it, press Ctrl+3, click the perspective view and press Shift+Z. Press Shift+Z again to return.
+
+## Fly through a compiled BSP
+
+Click the BSP view to fly from the current position. F5 starts near the selection or, from the overview, near a spawn if available. Move with WASD, rise with E, descend with Q and hold Shift to speed up. Right-drag to look around. Scroll to move along your line of sight. Typing in the report stops movement. Esc returns to orbit mode.
+
+The BSP view uses simplified shading. Use it to check shapes and [inspect entities and textures](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Editing-objects). Check baked lighting in the game.
+
+---
+
+← [Editing objects and inspecting a map](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Editing-objects) · [Manual contents](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/User-guide) · [Textures and assets](https://github.com/Und77c/GoldSrc_AI_Map_Studio/wiki/Textures-and-assets) →
